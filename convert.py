@@ -7,8 +7,6 @@ SHEETS = "sheets/"
 
 player = ["characters/pellizzola/"]
 blocks = ["blocks/"]
-# A lone file is a one-frame row.  The block files are blocks the game treats as
-# entities; they come last, in column order, so no earlier row shifts.
 entities = ["enemies/", "interactives/", "characters/plant/",
             "blocks/03.png", "blocks/04.png", "blocks/08.png", "blocks/11.png"]
 
