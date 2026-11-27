@@ -7,7 +7,10 @@ SHEETS = "sheets/"
 
 player = ["characters/pellizzola/"]
 blocks = ["blocks/"]
-entities = ["enemies/", "interactives/", "characters/plant/"]
+# A lone file is a one-frame row.  The block files are blocks the game treats as
+# entities; they come last, in column order, so no earlier row shifts.
+entities = ["enemies/", "interactives/", "characters/plant/",
+            "blocks/03.png", "blocks/04.png", "blocks/08.png", "blocks/11.png"]
 
 
 def images(folder):
@@ -21,6 +24,8 @@ def images(folder):
 
 
 def rows_of(folder):
+    if path.isfile(folder):
+        return [[Image.open(folder).convert("RGBA")]]
     entries = [entry for entry in listdir(folder) if not entry.startswith(".")]
     if entries and all(path.isdir(path.join(folder, entry)) for entry in entries):
         return [images(path.join(folder, entry)) for entry in sorted(entries)]

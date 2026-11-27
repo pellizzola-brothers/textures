@@ -56,21 +56,34 @@ Structural tiles placed by the level editor and rendered by the game. `blocks/` 
 | 1 | Brick | `blocks/00.png` | Basic solid block |
 | 2 | Floor Block | `blocks/01.png` | Horizontal surface |
 | 3 | Ice Floor Block | `blocks/02.png` | Icy surface |
-| 4 | Exclamation Block | `blocks/03.png` | Destructible block |
-| 5 | Arrow Sign | `blocks/04.png` | Passthrough directional sign |
+| 4 | Exclamation Block | `blocks/03.png` | Destructible block; an entity |
+| 5 | Arrow Sign | `blocks/04.png` | Passthrough directional sign; an entity |
 | 6 | Sponge | `blocks/05.png` | Soft block |
 | 7 | Gravel | `blocks/06.png` | Heavy solid block |
 | 8 | Frozen Floor Block | `blocks/07.png` | Ice variant |
-| 9 | Ice Exclamation Block | `blocks/08.png` | Icy destructible |
+| 9 | Ice Exclamation Block | `blocks/08.png` | Icy destructible; an entity |
 | 10 | Note Block | `blocks/09.png` | Musical/bouncy block |
 | 11 | Sand | `blocks/10.png` | Desert theme |
-| 12 | End Sign | `blocks/11.png` | Unique goal block, one per level |
+| 12 | End Flag | `blocks/11.png` | Unique goal, one per level; an entity |
 
 The start, diamond, silver and cloud blocks were removed in the restructure, and the lucky, gold and bronze blocks were removed before it.
 
 **⚠️ CRITICAL:** The column order of `sheets/blocks.png` **is the contract** between this asset library, the level editor and the game. Changing it requires coordinating updates to:
-- `studio/catalog.js` — `BLOCKS`, `ENDTILE`
+- `studio/catalog.js` — `BLOCKS`, `BLOCKENTS`
 - `game/blocks.c` and `game/blocks.h` — block ID mappings
+
+### Block Entities
+
+Four blocks are entities rather than tiles. `convert.py` appends them to `sheets/entities.png` after the other rows, in column order. Their art stays in `blocks/` and their columns stay in `sheets/blocks.png`, so no block ID moves:
+
+| Definition | File | Row in `entities.png` | Script | Former block ID |
+|------------|------|-----------------------|--------|-----------------|
+| `exclamation` | `blocks/03.png` | 8 | `exclamation_block.lua` | 4 |
+| `arrow` | `blocks/04.png` | 9 | `scripts/arrow_block.lua`, an empty script in the level | 5 |
+| `ice_exclamation` | `blocks/08.png` | 10 | `exclamation_block.lua` | 9 |
+| `end` | `blocks/11.png` | 11 | `flag_end.lua` | 12 |
+
+Levels that hold the former IDs are converted when the studio opens them. Those IDs stay reserved and must not be given to a block.
 
 ### Interactives (Collectibles)
 
@@ -106,7 +119,7 @@ The gombacrack sprites were removed from the library.
 
 **Location:** `characters/` directory
 
-Playable and NPC character sprites, each a directory of frames. `characters/pellizzola/` is the player (`sheets/player.png`). Used by the game engine during play.
+Playable and NPC character sprites, each a directory of frames. `characters/pellizzola/` is the player (`sheets/player.png`). `characters/plant/` is the `planta` entity (row 7 of `sheets/entities.png`, script `planta.lua`), not to be confused with the `pranta` enemy. Used by the game engine during play.
 
 ### Backdrops
 
@@ -163,7 +176,6 @@ The editor reads `BLOCKS` in `studio/catalog.js` to map block IDs to the files i
 When you add a new block:
 - Add the file to `blocks/` and its column to `sheets/blocks.png`
 - Add an entry to `BLOCKS` in `studio/catalog.js` (id, name, file)
-- Update `ENDTILE` only if the new block is the goal
 
 ### Game Engine (`game/`)
 
@@ -202,7 +214,8 @@ The game compiles block metadata from `blocks.c`/`blocks.h`, which must match th
 
 1. **Create a folder** in `enemies/` or `interactives/` with its frames as `00.png`, `01.png`, …
 2. **Rebuild `sheets/entities.png`** with `convert.py`. It packs folders in alphabetical order, so a new folder shifts the rows after it. Then run `npm run map_animations` in `studio/`.
-3. **Update `ENTS` or `ITEMS`** in `studio/catalog.js` (id, script, file, sheet, row, frame).
+Block entity rows come after every folder row, so a new folder shifts them too.
+3. **Update `ENTS`, `ITEMS` or `BLOCKENTS`** in `studio/catalog.js` (id, script, file, sheet, row, frame).
 4. **Update the game's entity table.** The script name must match the game's: `*_ai` for enemies, `*_item` for collectibles.
 
 ### Adding a New Backdrop
