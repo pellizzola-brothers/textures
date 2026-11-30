@@ -1,5 +1,6 @@
 # Helper utility to transform individual sprites into spritesheets.
 
+import json
 from PIL import Image
 from os import walk, listdir, path
 
@@ -39,8 +40,9 @@ def sheet(folders, name):
     height = sum(max(image.height for image in row) for row in rows)
     out = Image.new("RGBA", (width, height), (0, 0, 0, 0))
 
-    y = 0
+    y, ys = 0, []
     for row in rows:
+        ys.append(y)
         x = 0
         for image in row:
             out.paste(image, (x, y), image)
@@ -48,6 +50,8 @@ def sheet(folders, name):
         y += max(image.height for image in row)
 
     out.save(path.join(SHEETS, name))
+    with open(path.join(SHEETS, path.splitext(name)[0] + ".json"), "w") as f:
+        json.dump({"rows": ys}, f)
 
 
 if __name__ == "__main__":
